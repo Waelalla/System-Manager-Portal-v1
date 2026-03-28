@@ -1,0 +1,38 @@
+services:
+  # Frontend Service
+  - type: web
+    name: csms-frontend
+    runtime: node
+    buildCommand: pnpm install && pnpm run build --filter @workspace/csms
+    startCommand: pnpm run serve --filter @workspace/csms
+    envVars:
+      - key: NODE_ENV
+        value: production
+    routes:
+      - path: /
+        destination: /index.html
+
+  # Backend Service
+  - type: web
+    name: csms-api
+    runtime: node
+    buildCommand: pnpm install && pnpm run build --filter @workspace/api-server
+    startCommand: npm start --prefix artifacts/api-server
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: csms-db
+          property: connectionString
+    routes:
+      - path: /api
+        destination: /api
+
+databases:
+  - name: csms-db
+    plan: free
+    version: 15
+    databaseName: csmsdb
+    user: csmsuser
+    region: ohio
