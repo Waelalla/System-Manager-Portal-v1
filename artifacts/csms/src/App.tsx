@@ -3,11 +3,15 @@ import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { setAuthTokenGetter } from "@workspace/api-client-react";
+import { setAuthTokenGetter, setBaseUrl } from "@workspace/api-client-react";
 
 import { AuthProvider } from "@/lib/auth";
 import { TranslationProvider } from "@/lib/i18n";
 import { AppLayout } from "@/components/layout";
+
+// Set API base URL
+const apiUrl = import.meta.env.VITE_API_URL || window.location.origin;
+setBaseUrl(apiUrl);
 
 import Login from "@/pages/login";
 import PublicPortal from "@/pages/public-portal";
