@@ -48,7 +48,20 @@ app.use(express.urlencoded({ extended: true }));
 const uploadsDir = path.resolve(process.cwd(), "uploads");
 app.use("/api/uploads", express.static(uploadsDir));
 
+// Serve static frontend files
+const publicDir = path.resolve(process.cwd(), "public");
+app.use(express.static(publicDir));
+
 app.use("/api/public", publicRouter);
 app.use("/api", router);
+
+// SPA fallback - serve index.html for all non-API routes
+app.use((req, res, next) => {
+  if (!req.path.startsWith("/api")) {
+    res.sendFile(path.join(publicDir, "index.html"));
+  } else {
+    next();
+  }
+});
 
 export default app;
