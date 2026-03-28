@@ -60,11 +60,11 @@ async function seed() {
   }
 
   const COMPLAINT_TYPES = [
-    { name: "عطل فني", fields: [{ label: "وصف العطل", type: "text", required: true }] },
-    { name: "استفسار", fields: [{ label: "موضوع الاستفسار", type: "text", required: true }] },
-    { name: "شكوى خدمة", fields: [{ label: "اسم الموظف", type: "text", required: false }] },
-    { name: "طلب صيانة", fields: [{ label: "نوع الجهاز", type: "text", required: true }, { label: "تاريخ الشراء", type: "date", required: false }] },
-    { name: "شكوى فاتورة", fields: [{ label: "رقم الفاتورة", type: "text", required: true }] },
+    { name: "عطل فني", fields: [{ name: "fault_description", key: "fault_description", label: "وصف العطل", type: "text", required: true }] },
+    { name: "استفسار", fields: [{ name: "inquiry_topic", key: "inquiry_topic", label: "موضوع الاستفسار", type: "text", required: true }] },
+    { name: "شكوى خدمة", fields: [{ name: "employee_name", key: "employee_name", label: "اسم الموظف", type: "text", required: false }] },
+    { name: "طلب صيانة", fields: [{ name: "device_type", key: "device_type", label: "نوع الجهاز", type: "text", required: true }, { name: "purchase_date", key: "purchase_date", label: "تاريخ الشراء", type: "date", required: false }] },
+    { name: "شكوى فاتورة", fields: [{ name: "invoice_number", key: "invoice_number", label: "رقم الفاتورة", type: "text", required: true }] },
   ];
   for (const ct of COMPLAINT_TYPES) {
     const existing = await db.select().from(complaintTypesTable).where(eq(complaintTypesTable.name, ct.name)).limit(1);
