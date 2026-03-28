@@ -13,16 +13,18 @@ git commit -m "Add Render deployment configuration"
 git push origin main
 ```
 
-### Step 2: إنشاء Database على Render
-1. ادخل https://render.com/dashboard
-2. اضغط **New +** → **PostgreSQL**
-3. امسح الاسم: `csms-db`
-4. اختر **Free** plan
-5. اضغط **Create Database**
-6. انتظر لما تنتهي (قد تأخذ وقت)
-7. احفظ `Internal Database URL` - هتحتاجها
+### Step 2: Database تم إنشاؤه بالفعل ✅
+**البيانات:**
+- **Hostname:** `dpg-d737ugpr0fns73fhhjcg-a`
+- **Port:** `5432`
+- **Database:** `csms_database`
+- **Username:** `csms_database_user`
+- **Internal URL:** `postgresql://csms_database_user:9mPIQhUwk4MApaBN5arXbcKEaZvJST2Q@dpg-d737ugpr0fns73fhhjcg-a/csms_database`
+- **External URL:** `postgresql://csms_database_user:9mPIQhUwk4MApaBN5arXbcKEaZvJST2Q@dpg-d737ugpr0fns73fhhjcg-a.virginia-postgres.render.com/csms_database`
 
-### Step 3: إنشاء Web Services
+**استخدم الـ Internal URL للـ API service على Render**
+
+### Step 3: إنشاء API Service
 1. اضغط **New +** → **Web Service**
 2. اختر GitHub Repository (Waelalla-System-Manager-CSMS)
 3. في قسم "Build & Deploy":
@@ -39,34 +41,41 @@ git push origin main
 4. في Environment Variables أضف:
    ```
    NODE_ENV=production
-   DATABASE_URL=[paste الـ URL من step 2]
-   JWT_SECRET=[أي مفتاح قوي]
+   DATABASE_URL=postgresql://csms_database_user:9mPIQhUwk4MApaBN5arXbcKEaZvJST2Q@dpg-d737ugpr0fns73fhhjcg-a/csms_database
+   JWT_SECRET=[أي مفتاح قوي - مثل: your-super-secret-key-2024]
    PORT=10000
    ```
 
-5. اضغط **Deploy** (أول service)
-6. كرر نفس الخطوات لـ Frontend:
-   - **Build Command:**
-     ```
-     pnpm install && pnpm run build --filter @workspace/csms
-     ```
-   - **Start Command:**
-     ```
-     pnpm run serve --filter @workspace/csms
-     ```
+5. اضغط **Deploy**
 
-### Step 4: ربط Frontend مع API
-1. بعد نشر كل service، روح settings
-2. في CSMS Frontend، أضف:
+### Step 4: إنشاء Frontend Service
+كرر نفس الخطوات:
+- **Build Command:**
+  ```
+  pnpm install && pnpm run build --filter @workspace/csms
+  ```
+- **Start Command:**
+  ```
+  pnpm run serve --filter @workspace/csms
+  ```
+- **Environment Variables:**
+  ```
+  NODE_ENV=production
+  PORT=3000
+  VITE_API_URL=[سيتم تحديثه في الخطوة التالية]
+  ```
+
+### Step 5: ربط Frontend مع API
+1. بعد نشر كل service، احصل على الروابط:
+   - API URL: `https://csms-api.onrender.com` (أو الاسم الي اخترته)
+   - Frontend URL: `https://csms-frontend.onrender.com`
+
+2. روح لـ Frontend service settings وأضف:
    ```
-   VITE_API_URL=[paste URL من API service]
+   VITE_API_URL=https://csms-api.onrender.com
    ```
 
-### Step 5: Database Migration (اختياري)
-لو حتحتاج تشغل schema أو seed data:
-```bash
-pnpm --filter @workspace/db run push
-```
+3. اضغط **Redeploy** لـ Frontend
 
 ## الروابط بعد النشر
 - Frontend: https://csms-frontend.onrender.com
