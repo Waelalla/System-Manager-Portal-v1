@@ -49,7 +49,7 @@ const uploadsDir = path.resolve(process.cwd(), "uploads");
 app.use("/api/uploads", express.static(uploadsDir));
 
 // Serve static frontend files
-const publicDir = path.resolve(process.cwd(), "public");
+const publicDir = path.resolve(process.cwd(), "artifacts/api-server/public");
 app.use(express.static(publicDir));
 
 app.use("/api/public", publicRouter);
@@ -58,7 +58,12 @@ app.use("/api", router);
 // SPA fallback - serve index.html for all non-API routes
 app.use((req, res, next) => {
   if (!req.path.startsWith("/api")) {
-    res.sendFile(path.join(publicDir, "index.html"));
+    const indexPath = path.join(publicDir, "index.html");
+    res.sendFile(indexPath, (err) => {
+      if (err) {
+        res.status(404).send("Not found");
+      }
+    });
   } else {
     next();
   }
