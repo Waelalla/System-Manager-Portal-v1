@@ -14,4 +14,5 @@ export type ListInvoicesParams = {
   customer_id?: number;
   status?: string;
   untracked_today?: boolean;
+  untracked_date?: string;
 };

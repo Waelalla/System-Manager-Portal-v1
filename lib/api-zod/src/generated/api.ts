@@ -504,6 +504,7 @@ export const ListInvoicesQueryParams = zod.object({
   customer_id: zod.coerce.number().optional(),
   status: zod.coerce.string().optional(),
   untracked_today: zod.coerce.boolean().optional(),
+  untracked_date: zod.coerce.string().optional(),
 });
 
 export const ListInvoicesResponse = zod.object({

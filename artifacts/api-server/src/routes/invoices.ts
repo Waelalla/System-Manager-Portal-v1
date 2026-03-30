@@ -13,7 +13,7 @@ router.get("/", requireAuth, async (req, res) => {
   try {
     const { page, limit } = parsePagination(req.query as Record<string, unknown>);
     const offset = (page - 1) * limit;
-    const { customer_id, status, untracked_today } = req.query as Record<string, string>;
+    const { customer_id, status, untracked_today, untracked_date } = req.query as Record<string, string>;
 
     const conditions: SQL[] = [];
     if (customer_id) conditions.push(eq(invoicesTable.customer_id, parseInt(customer_id)));
@@ -24,6 +24,15 @@ router.get("/", requireAuth, async (req, res) => {
       todayStart.setHours(0, 0, 0, 0);
       conditions.push(sql`${invoicesTable.id} NOT IN (SELECT invoice_id FROM follow_ups)`);
       conditions.push(sql`${invoicesTable.created_at} >= ${todayStart.toISOString()}`);
+    } else if (untracked_date) {
+      // untracked_date format: "YYYY-MM-DD"
+      const targetDate = new Date(untracked_date + 'T00:00:00Z');
+      const nextDay = new Date(targetDate);
+      nextDay.setDate(nextDay.getDate() + 1);
+      
+      conditions.push(sql`${invoicesTable.id} NOT IN (SELECT invoice_id FROM follow_ups)`);
+      conditions.push(sql`${invoicesTable.created_at} >= ${targetDate.toISOString()}`);
+      conditions.push(sql`${invoicesTable.created_at} < ${nextDay.toISOString()}`);
     }
 
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;

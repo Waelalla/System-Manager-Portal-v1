@@ -614,6 +614,12 @@ paths:
           in: query
           schema:
             type: boolean
+        - name: untracked_date
+          in: query
+          schema:
+            type: string
+            format: date
+            description: "Date in YYYY-MM-DD format"
       responses:
         "200":
           description: Invoices list

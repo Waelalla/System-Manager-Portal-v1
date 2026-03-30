@@ -291,8 +291,28 @@ export default function FollowUps() {
   const [selected, setSelected] = useState<number[]>([]);
   const [processing, setProcessing] = useState(false);
   const [activeInvoiceId, setActiveInvoiceId] = useState<number | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  const { data, isLoading, refetch } = useListInvoices({ page, limit: 15, untracked_today: true });
+  // Generate dates for the last 30 days
+  const getDatesArray = () => {
+    const dates = [];
+    for (let i = 0; i < 30; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      dates.push(d);
+    }
+    return dates;
+  };
+
+  const dates = getDatesArray();
+  const currentDate = selectedDate ? new Date(selectedDate) : new Date();
+  const dateStr = currentDate.toISOString().split('T')[0];
+
+  const { data, isLoading, refetch } = useListInvoices({ 
+    page, 
+    limit: 15, 
+    untracked_date: dateStr 
+  });
   const { mutateAsync: createFollowUp } = useCreateFollowUp();
 
   const untrackedInvoices = data?.data ?? [];
@@ -317,7 +337,7 @@ export default function FollowUps() {
     try {
       await createFollowUp({ data: { invoice_ids: selected, assigned_user_id: user?.id ?? 1 } });
       setSelected([]);
-      queryClient.invalidateQueries({ queryKey: ['/api/invoices'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/invoices'], exact: false });
       await refetch();
       toast({ title: 'تم التمييز', description: `تم تسجيل متابعة ${selected.length} فاتورة` });
     } catch (err) {
@@ -348,7 +368,7 @@ export default function FollowUps() {
         }
       });
       setActiveInvoiceId(null);
-      queryClient.invalidateQueries({ queryKey: ['/api/invoices'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/invoices'], exact: false });
       await refetch();
       toast({ title: 'تم حفظ المتابعة', description: 'تم تسجيل التقييم بنجاح' });
     } catch (err) {
@@ -392,6 +412,37 @@ export default function FollowUps() {
         </div>
       </div>
 
+      {/* Date Tabs */}
+      <div className="overflow-x-auto pb-2">
+        <div className="flex gap-2 min-w-max px-1">
+          {dates.slice(0, 15).map((date) => {
+            const dateStr = date.toISOString().split('T')[0];
+            let label = '';
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            
+            if (dateStr === today.toISOString().split('T')[0]) label = 'اليوم';
+            else if (dateStr === yesterday.toISOString().split('T')[0]) label = 'أمس';
+            else label = date.toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' });
+
+            return (
+              <button
+                key={dateStr}
+                onClick={() => { setSelectedDate(dateStr); setPage(1); setSelected([]); }}
+                className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
+                  (selectedDate || today.toISOString().split('T')[0]) === dateStr
+                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30'
+                    : 'bg-muted hover:bg-muted/80 text-foreground'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {selected.length > 0 && (
         <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex items-center justify-between">
           <span className="text-sm font-medium">تم تحديد <strong>{selected.length}</strong> فاتورة</span>
@@ -407,8 +458,8 @@ export default function FollowUps() {
         ) : untrackedInvoices.length === 0 ? (
           <div className="p-12 text-center">
             <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-3 opacity-50" />
-            <p className="text-muted-foreground font-medium">لا توجد فواتير تحتاج متابعة اليوم</p>
-            <p className="text-xs text-muted-foreground mt-1">جميع فواتير اليوم تمت متابعتها</p>
+            <p className="text-muted-foreground font-medium">لا توجد فواتير تحتاج متابعة في هذا التاريخ</p>
+            <p className="text-xs text-muted-foreground mt-1">جميع الفواتير تمت متابعتها</p>
           </div>
         ) : (
           <Table>
